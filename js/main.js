@@ -26,6 +26,10 @@ const btnSpeed = document.getElementById('btn-speed');
 const btnAudio = document.getElementById('btn-audio');
 const iconAudioOff = document.getElementById('icon-audio-off');
 const iconAudioOn = document.getElementById('icon-audio-on');
+const audioEq = document.getElementById('audio-eq');
+const audioLabel = document.getElementById('audio-label');
+const volumeSlider = document.getElementById('volume-slider');
+const audioUnlockBanner = document.getElementById('audio-unlock-banner');
 
 const scrubber = document.getElementById('timeline-scrubber');
 const progressFill = document.getElementById('progress-fill');
@@ -54,6 +58,41 @@ function formatTime(sec) {
 timeTotalEl.textContent = formatTime(TOTAL_DURATION);
 scrubber.max = String(TOTAL_DURATION);
 
+function syncAudioUI() {
+  const active = audio.enabled && audio.volume > 0;
+  const audibleNow = audio.isAudible() && isPlaying;
+
+  btnAudio.classList.toggle('active', active);
+  iconAudioOff.classList.toggle('hidden', active);
+  iconAudioOn.classList.toggle('hidden', !active);
+  audioEq.classList.toggle('hidden', !active);
+  audioEq.classList.toggle('paused', !audibleNow);
+  audioLabel.textContent = active ? 'FX On' : 'Muted';
+
+  // Show subtle unlock banner only if user wants sound ON, playback is running, and browser hasn't unlocked audio yet
+  const needsGesture = audio.enabled && !audio.unlocked;
+  audioUnlockBanner.classList.toggle('hidden', !needsGesture);
+}
+
+audio.onStateChange = syncAudioUI;
+
+// Attempt immediate unlock & auto-unlock on first user gesture anywhere
+audio.unlock().then(syncAudioUI);
+function handleFirstGesture(e) {
+  if (e && e.target && e.target.closest && e.target.closest('#btn-audio')) return;
+  if (!audio.unlocked && audio.enabled) {
+    audio.unlock().then(() => {
+      syncAudioUI();
+      if (audio.unlocked) {
+        window.removeEventListener('pointerdown', handleFirstGesture);
+        window.removeEventListener('keydown', handleFirstGesture);
+      }
+    });
+  }
+}
+window.addEventListener('pointerdown', handleFirstGesture, { passive: true });
+window.addEventListener('keydown', handleFirstGesture, { passive: true });
+
 // Build clickable chapter markers on the timeline
 const chapterDots = EPOCHS.map((ep) => {
   const dot = document.createElement('button');
@@ -64,8 +103,12 @@ const chapterDots = EPOCHS.map((ep) => {
   dot.setAttribute('aria-label', `Jump to ${ep.title}`);
   dot.addEventListener('click', () => {
     currentTime = ep.start;
+    lastEpochId = null;
     if (!isPlaying) setPlaying(true);
     updateUI();
+    audio.unlock().then(() => {
+      audio.onEpochEnter(ep.id, true);
+    });
   });
   chapterMarkersEl.appendChild(dot);
   return { ep, dot };
@@ -78,6 +121,7 @@ function setPlaying(playing) {
   if (playing) {
     centerPrompt.classList.add('fade-out');
   }
+  syncAudioUI();
 }
 
 function setAutoCamera(enabled) {
@@ -117,7 +161,15 @@ function updateUI() {
 }
 
 // Event Listeners
+audioUnlockBanner.addEventListener('click', () => {
+  audio.unlock().then(() => {
+    audio.playUiClick(740);
+    syncAudioUI();
+  });
+});
+
 btnStartJourney.addEventListener('click', () => {
+  audio.unlock().then(() => audio.playUiClick(620));
   if (currentTime >= TOTAL_DURATION - 0.2) {
     currentTime = 0;
   }
@@ -125,6 +177,7 @@ btnStartJourney.addEventListener('click', () => {
 });
 
 btnPlayPause.addEventListener('click', () => {
+  audio.unlock().then(() => audio.playUiClick(isPlaying ? 420 : 580));
   if (!isPlaying && currentTime >= TOTAL_DURATION - 0.2) {
     currentTime = 0;
   }
@@ -132,28 +185,47 @@ btnPlayPause.addEventListener('click', () => {
 });
 
 btnRestart.addEventListener('click', () => {
+  audio.unlock().then(() => audio.playUiClick(520));
   currentTime = 0;
+  lastEpochId = null;
   setAutoCamera(true);
   setPlaying(true);
   updateUI();
 });
 
 btnCameraMode.addEventListener('click', () => {
+  audio.unlock().then(() => audio.playUiClick(640));
   setAutoCamera(!sim.autoCamera);
 });
 
 btnSpeed.addEventListener('click', () => {
+  audio.unlock().then(() => audio.playUiClick(700));
   speedIdx = (speedIdx + 1) % speeds.length;
   btnSpeed.textContent = `${speeds[speedIdx].toFixed(1)}x`;
 });
 
 btnAudio.addEventListener('click', () => {
-  const active = audio.toggle();
-  iconAudioOff.classList.toggle('hidden', active);
-  iconAudioOn.classList.toggle('hidden', !active);
+  if (!audio.unlocked && audio.enabled) {
+    audio.unlock().then(() => {
+      audio.playUiClick(660);
+      syncAudioUI();
+    });
+    return;
+  }
+  audio.toggle();
+  syncAudioUI();
+});
+
+volumeSlider.addEventListener('input', (e) => {
+  const val = parseFloat(e.target.value);
+  audio.unlock().then(() => {
+    audio.setVolume(val);
+    syncAudioUI();
+  });
 });
 
 scrubber.addEventListener('input', (e) => {
+  audio.unlock();
   currentTime = parseFloat(e.target.value);
   updateUI();
 });
@@ -165,9 +237,11 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     btnPlayPause.click();
   } else if (e.code === 'ArrowRight') {
+    audio.unlock().then(() => audio.playUiClick(680));
     currentTime = Math.min(TOTAL_DURATION, currentTime + 3);
     updateUI();
   } else if (e.code === 'ArrowLeft') {
+    audio.unlock().then(() => audio.playUiClick(480));
     currentTime = Math.max(0, currentTime - 3);
     updateUI();
   } else if (e.key === 'r' || e.key === 'R') {
@@ -182,6 +256,7 @@ window.addEventListener('keydown', (e) => {
 // Start playing immediately on load
 setPlaying(true);
 updateUI();
+syncAudioUI();
 
 // Animation Loop
 let lastFrame = performance.now();
@@ -202,7 +277,7 @@ function animate(now) {
   }
 
   sim.update(currentTime);
-  audio.update(currentTime, isPlaying);
+  audio.update(currentTime, isPlaying, lastEpochId, dt);
 }
 
 requestAnimationFrame(animate);

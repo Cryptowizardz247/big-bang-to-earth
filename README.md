@@ -8,7 +8,7 @@ A cinematic, real-time 3D WebGL simulation that plays like a video from the **Bi
 - **Cinematic Auto-Cam + Free Orbit**: Smoothly choreographed camera flight across 13.8 billion years of cosmic history—or drag anywhere at any time to freely orbit and zoom around the 3D scene.
 - **Live Scientific Telemetry**: Displays the current cosmic epoch, age of the universe, temperature, and observable scale.
 - **100% Procedural Assets & Shaders**: Custom GLSL shaders for the Cosmic Microwave Background (CMB) and Earth's Rayleigh atmospheric rim, plus procedural Canvas2D textures for Earth (continents, oceans, bump relief, clouds, night city lights), the Moon, Sun, and all 8 planets.
-- **Procedural Web Audio Soundscape**: Optional synthesized ambient score that evolves from a deep singularity sub-bass drone through the Big Bang ignition burst to a serene orbital chord around Earth.
+- **Procedural Web Audio Sound & Effects Engine**: Synthesizes an evolving multi-voice cosmic score routed through a real-time studio FX rack (convolution space reverb, stereo delay, dynamic filter, and compressor), paired with synchronized SFX—singularity compression riser, multi-layered Big Bang detonation, First Light CMB shimmer, stereo-panned star ignition chimes, planetary flyby Doppler whooshes, and Earth's ocean breeze. Includes an inline volume slider and instant unlock on first interaction.
 
 ## Cosmic Timeline (Chapters)
 

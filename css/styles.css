@@ -434,6 +434,107 @@ body {
   color: #bfdbfe;
 }
 
+.audio-control-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.audio-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.audio-eq i {
+  display: block;
+  width: 2px;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: eq-bounce 0.9s ease-in-out infinite;
+}
+
+.audio-eq i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.audio-eq i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.audio-eq.paused i {
+  animation-play-state: paused;
+  height: 3px;
+}
+
+@keyframes eq-bounce {
+  0%, 100% { height: 3px; }
+  50% { height: 11px; }
+}
+
+.volume-slider {
+  width: 66px;
+  height: 4px;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 999px;
+  background: var(--track-bg);
+  cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--accent-blue);
+  transition: transform 0.12s ease;
+}
+
+.volume-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+
+.volume-slider::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--accent-blue);
+}
+
+.audio-unlock-banner {
+  position: fixed;
+  bottom: 116px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 11;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 196, 101, 0.42);
+  background: rgba(12, 18, 32, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--accent-gold);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.25s ease, transform 0.2s ease;
+}
+
+.audio-unlock-banner:hover {
+  transform: translateX(-50%) translateY(-2px);
+  background: rgba(18, 28, 48, 0.94);
+}
+
 @media (max-width: 768px) {
   .hud-layer {
     padding: 14px 16px;
@@ -465,5 +566,9 @@ body {
 
   .player-shell {
     padding: 12px 14px 10px;
+  }
+
+  .volume-slider {
+    display: none;
   }
 }
